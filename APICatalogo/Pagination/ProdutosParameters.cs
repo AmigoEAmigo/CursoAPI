@@ -15,5 +15,5 @@ public class ProdutosParameters
         {
             _pageSize= (value > maxPageSize)? maxPageSize : value;
         }
-    }    
+    }
 }

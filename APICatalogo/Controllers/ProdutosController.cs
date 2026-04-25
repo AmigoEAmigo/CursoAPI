@@ -5,6 +5,7 @@ using APICatalogo.Repositories;
 using AutoMapper;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 
 namespace APICatalogo.Controllers;
 
@@ -41,8 +42,20 @@ public class ProdutosController : ControllerBase
     {
         var produtos = _uof.ProdutoRepository.GetProdutos(produtosParameters);
 
-        var produtosDto = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+        var metadata = new
+        {
+            produtos.CurrentPage,
+            produtos.TotalPages,
+            produtos.PageSize,
+            produtos.TotalCount,
+            produtos.HasPrevious,
+            produtos.HasNext,
+        };
 
+        Response.Headers.Append("X-Pagination", JsonConvert.SerializeObject(metadata));
+
+        var produtosDto = _mapper.Map<IEnumerable<ProdutoDTO>>(produtos);
+        
         return Ok(produtosDto);
     }
 

@@ -31,7 +31,7 @@ public class CustomerLogger : ILogger
 
     private void EscreverTextoNoArquivo(string mensagem)
     {
-        string caminhoArquivoLog = @"C:\Users\aucie\source\repos\3_Pagination\catalogo_Log.txt";
+        string caminhoArquivoLog = @"C:\Users\bommo\source\repos\CursoAPI\catalogo_Log.txt";
         using (StreamWriter streamWriter = new StreamWriter(caminhoArquivoLog, true))
         {
             try
