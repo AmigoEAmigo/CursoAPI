@@ -19,15 +19,45 @@ public class ProdutoRepository : Repository<Produto>, IProdutoRepository
 
     }*/
 
-    public IEnumerable<Produto> GetProdutosPorCategoria(int id)
+    public async Task<PagedList<Produto>> GetProdutosAsync(ProdutosParameters produtosParams)
     {
-        return GetAll().Where(c => c.CategoriaId == id);
-    }
-    public PagedList<Produto> GetProdutos(ProdutosParameters produtosParams)
-    {
-        var source = GetAll().OrderBy(p => p.ProdutoId).AsQueryable();
+        var produtos = await GetAllAsync();
+        var produtosOrdenados = produtos.OrderBy(p => p.ProdutoId).AsQueryable();
 
-        var produtosOrdenados = PagedList<Produto>.ToPagedList(source, produtosParams.PageNumber, produtosParams.PageSize);
-        return produtosOrdenados;
+        var resultado = PagedList<Produto>.ToPagedList(produtosOrdenados,
+            produtosParams.PageSize, produtosParams.PageNumber);
+        
+        return resultado;
+    }
+    public async Task<PagedList<Produto>> GetProdutosFiltroPrecoAsync(ProdutosFiltroPreco produtoFiltroParams)
+    {
+        var produtos = await GetAllAsync();
+
+        if (produtoFiltroParams.Preco.HasValue && !String.IsNullOrEmpty(produtoFiltroParams.PrecoCriterio))
+        {
+            if(produtoFiltroParams.PrecoCriterio.Equals("maior", StringComparison.OrdinalIgnoreCase))
+            {
+                produtos = produtos.Where(p => p.Preco > produtoFiltroParams.Preco);
+            }
+            else if (produtoFiltroParams.PrecoCriterio.Equals("menor", StringComparison.OrdinalIgnoreCase))
+            {
+                produtos = produtos.Where(p => p.Preco < produtoFiltroParams.Preco);
+            }
+            else if (produtoFiltroParams.PrecoCriterio.Equals("igual", StringComparison.OrdinalIgnoreCase))
+            {
+                produtos = produtos.Where(p => p.Preco == produtoFiltroParams.Preco);
+            }
+        }
+        var produtosFiltrados = PagedList<Produto>.ToPagedList(produtos.AsQueryable(),
+            produtoFiltroParams.PageSize,
+            produtoFiltroParams.PageNumber);
+
+        return produtosFiltrados;
+    }
+    public async Task<IEnumerable<Produto>> GetProdutosPorCategoriaAsync(int id)
+    {
+        var produtos = await GetAllAsync();
+        var produtosCategorias = produtos.Where(p=> p.ProdutoId == id);
+        return produtosCategorias;
     }
 }

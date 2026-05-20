@@ -1,19 +1,7 @@
-﻿namespace APICatalogo.Pagination;
-
-public class ProdutosParameters
+﻿namespace APICatalogo.Pagination
 {
-    const int maxPageSize = 50;
-    public int PageNumber { get; set; } = 1;
-    private int _pageSize;
-    public int PageSize
+    public class ProdutosParameters: QueryStringPagination
     {
-        get
-        {
-            return _pageSize;
-        }
-        set
-        {
-            _pageSize= (value > maxPageSize)? maxPageSize : value;
-        }
+
     }
 }

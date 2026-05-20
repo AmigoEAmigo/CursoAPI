@@ -1,27 +1,28 @@
 ﻿namespace APICatalogo.Pagination
 {
-    public class PagedList<T> : List<T> where T : class
+    public class  PagedList<T> : List<T> 
     {
-        public int CurrentPage { get; private set; } // Página atual
-        public int TotalPages { get; private set; }
-        public int PageSize { get; private set; }
-        public int TotalCount { get; private set; } // Totoal de páginas
-        public bool HasPrevious => CurrentPage > 1; //Página anterior se houver
-        public bool HasNext => CurrentPage < TotalPages; //Próxima página se houver
-        public PagedList(List<T> items, int count, int pageNumber, int pageSize)
+        public int CurrentPage { get; set; } // Página atual.
+        public int PageSize { get; set; }
+        public int TotalPage { get; set; }
+        public bool HasPrevious => CurrentPage > 1; // Página anterior.
+        public bool HasNext => CurrentPage < TotalPage; // Página seguinte.
+
+        public PagedList(List<T> items, int totalPage, int pageSize, int pageNumber)
         {
-            TotalCount = count;
-            PageSize = pageSize;
             CurrentPage = pageNumber;
-            TotalPages = (int) Math.Ceiling(count/(double)pageSize);
+            PageSize = pageSize;
+            TotalPage = totalPage;
 
             AddRange(items);
         }
-        public static PagedList<T> ToPagedList(IQueryable<T> source, int pageNumber, int pageSize)
+        public static PagedList<T> ToPagedList(IQueryable<T> source, int pageSize, int pageNumber)
         {
-            int count = source.Count();
+            var count = source.Count();
             var items = source.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList();
-            return new PagedList<T>(items, count, pageNumber, pageSize);
+
+            var totalPage = (int) Math.Ceiling(count / (double) pageSize);
+            return new PagedList<T>(items, totalPage, pageSize, pageNumber);
         }
     }
 }
